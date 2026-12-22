@@ -49,6 +49,18 @@ function show(){
   const link=el('a','View regulation source ↗','color:#a8e7e3;text-decoration:underline');link.href=fish?.source||'https://www.eregulations.com/southcarolina/fishing';link.target='_blank';link.rel='noopener noreferrer';box.append(link);
   return;
  }
+ // Red drum retention is prohibited in federal offshore waters, regardless of size.
+ if(name==='Red Drum'&&selectedWater==='federal'){
+  const notice=el('div','','width:100%;padding:18px;border-radius:12px;background:#3b2426;border:1px solid #af6159;text-align:center');
+  notice.append(el('div','🔴 Do not keep','font-size:25px;font-weight:900;color:#ffc4a9;margin-bottom:8px'),el('div','Harvest and possession prohibited in federal waters off South Carolina. Release immediately without further harm.','font-size:16px;color:#ffffff;line-height:1.5'));
+  box.append(notice);
+  const link=el('a','Federal regulation: 50 CFR 697.7(f) ↗','color:#7cebdc;text-decoration:underline');link.href='https://www.ecfr.gov/current/title-50/chapter-VI/part-697/subpart-A/section-697.7#p-697.7(f)';link.target='_blank';link.rel='noopener noreferrer';box.append(link);
+  return;
+ }
+ if(name==='Red Drum'&&selectedWater==='unknown'){
+  box.append(el('div','⚠ Choose fishing waters before checking harvest limits. State and federal rules differ.','width:100%;color:#ffd58d;font-size:16px;font-weight:700'));
+  return;
+ }
  const locationNote=selectedWater==='unknown'?'⚠ Select fishing waters to check location-specific rules.':selectedWater==='federal'?'⚠ Federal limits and closures may differ. Verify before keeping fish.':selectedWater==='other-fresh'||selectedWater==='santee'||selectedWater==='coastal-river'?'⚠ River and lake rules may differ. Verify before keeping fish.':'⚠ Local restrictions may differ. Verify before keeping fish.';
  box.append(el('div',locationNote,'width:100%;font-size:13px;color:#ffd58d'));
  const exactRules={
@@ -107,7 +119,7 @@ function show(){
   }
   seasonColor=applies&&closed?'#ffc4a9':'#ffd58d';
  }else if(name==='Red Drum'||name==='Spotted Seatrout'||name==='Black Drum'||name==='Sheepshead'){
-  seasonText='🟢 Open year-round (harvest season)';seasonColor='#b7f5d0';
+  seasonText=name==='Red Drum'?'🟢 State waters: no general harvest season closure; gigging prohibited Dec 1 through the last day of February':'🟢 Open year-round (harvest season)';seasonColor='#b7f5d0';
  }
  const seasonDetails={
   'Cobia':['Southern Cobia Management Zone (south of Jeremy Inlet): harvest closed May 1–31 in state waters.','Other state and federal waters may have different rules. Check current SCDNR limits before harvesting.'],
@@ -138,7 +150,7 @@ function show(){
   let details=specific?[...specific]:[];
   if(protectedNames.includes(name)||name==='Grass Carp')details=['Harvest is not permitted in the applicable protected waters. Release immediately.','This is not a seasonal harvest opportunity.'];
   else if(fish?.status==='state-table-no-specific-limit-listed')details=fish?.water==='freshwater'?['South Carolina’s freshwater nongame regulations do not list an individual size limit or daily catch limit for this species.','Gear, bait collection, local waters and other rules still apply. No specific statewide harvest season was found in the reviewed tables.']:['South Carolina’s reviewed coastal state-water finfish table does not list a species-specific size limit, daily catch limit, or closed season for this fish.','This is not a guarantee of unrestricted harvest. General rules, fishing methods, protected areas, and federal-water restrictions may apply.'];
-  else if(name==='Red Drum')details=['No general state-water harvest season closure listed.','Federal waters: possession prohibited. Gig harvest prohibited Dec 1–Feb 28.'];
+  else if(name==='Red Drum')details=['No general state-water harvest season closure listed.','Federal waters: possession prohibited. In SC state waters, gigging is prohibited December 1 through the last day of February, inclusive.'];
   else if(name==='Spotted Seatrout')details=['No general state-water harvest season closure listed.','Gig harvest prohibited Dec 1–Feb 28.'];
   else if(name==='Red Snapper')details=['Federal harvest is restricted to specially announced openings or permits; do not assume an open season.','State-water and federal rules differ. Confirm the current announcement before keeping a fish.'];
   else if(name==='American Shad'||name==='Hickory Shad'||name==='Blueback Herring')details=['Seasonal river and gear restrictions apply to this species.','Check the specific river and current SCDNR shad/herring season before harvest.'];
@@ -149,7 +161,7 @@ function show(){
   else if(freshwaterGroup.includes(name))details=['No specific statewide seasonal closure is recorded for this fish in the FishDex reference.','Some rivers and lakes have special dates, methods or harvest rules; the selected broad area does not identify an exact waterbody.'];
   else if(noSeasonConfirmed.includes(name))details=['No general species-specific state-water harvest closure is listed in the FishDex reference.','Gear restrictions, federal-water rules or temporary closures may still apply.'];
   else details=['The FishDex reference does not list a species-specific seasonal closure for this fish.','This does not establish that harvest is open all year. Check applicable state or federal rules for your fishing waters.'];
-  if(fish?.notes&&!fish.notes.startsWith('Species-specific current recreational retention limits not established'))details.push('Other listed rule: '+fish.notes);
+  if(fish?.notes&&!fish.notes.startsWith('Species-specific current recreational retention limits not established'))details.push('Other listed rule: '+(name==='Red Drum'?fish.notes.replace('Dec 1–Feb 28','Dec 1 through the last day of February'):fish.notes));
   if(name==='Largemouth Bass'&&selectedWater==='santee-lakes')details.unshift('Lake Marion and Lake Moultrie: minimum length is 14" and the combined black bass daily limit is 5.');
   if(name==='Blue Catfish')details=['Lake Marion, Lake Moultrie, upper Santee River and upper Pee Dee River (NC border to Highway 301): 25 per person per day. Other state waters: 150 per person per day.','Only two fish longer than 32" may be kept in designated waters, including Marion, Moultrie, upper Santee, upper Pee Dee, Congaree and Wateree rivers.'];
   if(override)details.unshift('Selected waterbody: '+override[0]+'. Daily limit: '+override[1]+'.');
